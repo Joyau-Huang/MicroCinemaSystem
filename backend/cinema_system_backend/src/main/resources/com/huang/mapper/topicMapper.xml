@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.huang.mapper.TopicMapper">
+    <!--在对象中position包含四个属性，但是这四个属性在数据库中式分别存储的，所有需要建立映射关系-->
+    <resultMap id="topicMap" type="com.huang.entity.pojo.Topic">
+        <id column="id" property="id" />
+        <result column="pic" property="pic" />
+        <result column="title" property="title" />
+        <result column="content" property="content" />
+        <result column="auth_id" property="authId" />
+        <result column="publish_time" property="publishTime" />
+        <result column="page_view" property="pageView" />
+        <result column="love" property="love" />
+        <result column="heat" property="heat" />
+        <!--冗余业务字段-->
+        <result column="nickname" property="nickname" />
+        <result column="avatar" property="avatar" />
+        <!--对象映射字段-->
+        <association property="position" javaType="com.huang.entity.dto.ImagePositionDto">
+            <result column="width" property="width" />
+            <result column="height" property="height" />
+            <result column="offsetX" property="offsetX" />
+            <result column="offsetY" property="offsetY" />
+        </association>
+    </resultMap>
+
+    <!--时间降序-->
+    <select id="queryAndOrderByTime" resultMap="topicMap">
+        select topic.*, user.nickname, user.avatar from topic inner join user on user.id = topic.auth_id
+    <where>
+        <if test="condition != null and condition != ''">
+            topic.title like concat('%', #{condition} ,'%') or user.nickname like concat('%', #{condition} ,'%')
+        </if>
+    </where>
+        order by publish_time desc
+    </select>
+
+    <!--评论量降序-->
+    <select id="queryAndOrderByHeat" resultMap="topicMap">
+        select topic.*, user.nickname, user.avatar from topic inner join user on user.id = topic.auth_id
+        <where>
+            <if test="condition != null and condition != ''">
+                topic.title like concat('%', #{condition} ,'%') or user.nickname like concat('%', #{condition} ,'%')
+            </if>
+        </where>
+        order by heat desc
+    </select>
+
+    <!--点赞数降序-->
+    <select id="queryAndOrderByLove" resultMap="topicMap">
+        select topic.*, user.nickname, user.avatar from topic inner join user on user.id = topic.auth_id
+        <where>
+            <if test="condition != null and condition != ''">
+                topic.title like concat('%', #{condition} ,'%') or user.nickname like concat('%', #{condition} ,'%')
+            </if>
+        </where>
+        order by love desc
+    </select>
+
+    <!--根据作者和查询参数查询，按发表时间降序-->
+    <select id="queryByConditionAndAuth" resultMap="topicMap">
+        select topic.*, user.nickname, user.avatar from topic inner join user on user.id = topic.auth_id
+        <where>
+            <if test="auth != null">
+                auth_id = #{auth}
+            </if>
+            <if test="condition != null and condition != ''">
+                and topic.title like concat('%', #{condition} ,'%') or user.nickname like concat('%', #{condition} ,'%')
+            </if>
+        </where>
+        order by publish_time desc
+    </select>
+
+    <!--我的收藏，按照收藏时间降序-->
+    <select id="queryByTopicIds" resultMap="topicMap">
+        select topic.*, user.nickname, user.avatar from topic
+            inner join user
+                on user.id = topic.auth_id
+            inner join user_topic_bookmarks
+                on topic.id = user_topic_bookmarks.topic_id
+                  where topic.id in
+                  <foreach collection="list" item="id" open="(" close=")" separator=",">
+                      #{id}
+                  </foreach>
+        order by user_topic_bookmarks.operation_time desc
+    </select>
+
+    <resultMap id="TopicCommentVoResultMap" type="com.huang.entity.vo.TopicCommentVo">
+        <id property="id" column="id"/>
+        <result property="comment" column="comment"/>
+        <result property="publisher" column="publisher"/>
+        <result property="topicId" column="topic_id"/>
+        <result property="targetId" column="target_id"/>
+        <result property="pid" column="pid"/>
+        <result property="createTime" column="create_time"/>
+        <!-- 冗余字段映射 -->
+        <result property="publisherAvatar" column="publisher_avatar"/>
+        <result property="publisherNickname" column="publisher_nickname"/>
+        <result property="targetNickname" column="target_nickname"/>
+        <!-- childrenComments字段由后期处理，此处无需映射 -->
+    </resultMap>
+
+    <!--获取一个话题下的所有评论-->
+    <select id="getAllCommentById" resultType="com.huang.entity.vo.TopicCommentVo">
+        SELECT
+            c.id,
+            c.comment,
+            c.publisher,
+            c.topic_id,
+            c.target_id,
+            c.pid,
+            c.create_time,
+            u1.avatar AS publisher_avatar,
+            u1.nickname AS publisher_nickname,
+            u2.nickname AS target_nickname
+        FROM
+            topic_comment c
+                LEFT JOIN
+            user u1 ON c.publisher = u1.id
+                LEFT JOIN
+            user u2 ON c.target_id = u2.id
+        WHERE
+            c.topic_id = #{topicId}
+        order by create_time desc;
+    </select>
+</mapper>

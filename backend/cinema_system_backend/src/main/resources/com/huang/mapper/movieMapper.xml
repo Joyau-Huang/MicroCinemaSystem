@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.huang.mapper.MovieMapper">
+    <!--批量新增数据-->
+    <insert id="batchAddMovie">
+        insert into movie
+        values
+            <foreach collection="list" item="movie" separator=",">
+                (null, #{movie.name},#{movie.description}, #{movie.director}, #{movie.actor}, #{movie.typeId}, #{movie.star}, #{movie.regionId}, #{movie.releaseTime}, #{movie.pic}, #{movie.preview}, #{movie.score}, #{movie.partner}, #{movie.type}, #{movie.region}, #{movie.partnerId}, #{movie.count})
+            </foreach>
+    </insert>
+
+    <!--trim标签的使用，这里将全部字段都进行修改-->
+    <update id="update">
+        update movie set
+                        name = #{name},
+                        description = #{description},
+                        director = #{director},
+                        actor = #{actor},
+                        type_id = #{typeId},
+                        star = #{star},
+                        region_id = #{regionId},
+                        release_time = #{releaseTime},
+                        pic = #{pic},
+                        preview = #{preview},
+                        score = #{score},
+                        partner_id = #{partnerId},
+                        type = #{type},
+                        region = #{region},
+                        partner = #{partner}
+        where id = #{id}
+    </update>
+
+
+    <select id="selectByCondition" resultType="com.huang.entity.pojo.Movie">
+        select * from movie
+<where>
+        <if test="name != null and name != ''">
+            name like concat('%', #{name} , '%')
+        </if>
+        <if test="director != null and director !=''">
+            and director like concat('%', #{director}, '%')
+        </if>
+        <if test="typeId != null">
+            and type_id = #{typeId}
+        </if>
+        <if test="partnerId != null">
+            and partner_id = #{partnerId}
+        </if>
+</where>
+    </select>
+
+    <!--批量删除电影数据-->
+    <delete id="batchDelete">
+        delete from movie where id in
+                          <foreach collection="array" item="id" open="(" close=")" separator=",">
+                              #{id}
+                          </foreach>
+    </delete>
+    <!--批量查询数据-->
+    <select id="getMovieListByIds" resultType="com.huang.entity.pojo.Movie">
+        select * from movie where id in
+                            <foreach collection="array" item="id" separator="," open="(" close=")">
+                                #{id}
+                            </foreach>
+    </select>
+    <!--按照count降序-->
+    <select id="selectByFilterAndOrderByCount" resultType="com.huang.entity.vo.UserMovieVo">
+        select * from movie
+<where>
+    <if test="type != null and type != ''">
+        type = #{type}
+    </if>
+    <if test="region != null and region != ''">
+        and region = #{region}
+    </if>
+    <if test="year != null">
+        and release_time = #{year}
+    </if>
+    <if test="actor != null and actor != ''">
+        and actor like concat('%', #{actor} ,'%')
+    </if>
+</where>
+        order by count desc limit #{startIndex}, #{pageSize}
+    </select>
+    <!--按照year降序-->
+    <select id="selectByFilterAndOrderByYear" resultType="com.huang.entity.vo.UserMovieVo">
+        select * from movie
+        <where>
+            <if test="type != null and type != ''">
+                type = #{type}
+            </if>
+            <if test="region != null and region != ''">
+                and region = #{region}
+            </if>
+            <if test="year != null">
+                and release_time = #{year}
+            </if>
+            <if test="actor != null and actor != ''">
+                and actor like concat('%', #{actor} ,'%')
+            </if>
+        </where>
+        order by release_time desc limit #{startIndex}, #{pageSize}
+    </select>
+    <!--按照score降序-->
+    <select id="selectByFilterAndOrderByScore" resultType="com.huang.entity.vo.UserMovieVo">
+        select * from movie
+        <where>
+            <if test="type != null and type != ''">
+                type = #{type}
+            </if>
+            <if test="region != null and region != ''">
+                and region = #{region}
+            </if>
+            <if test="year != null">
+                and release_time = #{year}
+            </if>
+            <if test="actor != null and actor != ''">
+                and actor like concat('%', #{actor} ,'%')
+            </if>
+        </where>
+        order by score desc limit #{startIndex}, #{pageSize}
+    </select>
+    <!--关键词搜索，不分页-->
+    <select id="selectByWord" resultType="com.huang.entity.vo.UserMovieVo">
+        select id, pic, name, score, director, actor from movie
+<where>
+    <if test="word != null and word != ''">
+        type like concat('%', #{word} ,'%') or region like concat('%', #{word} ,'%')
+        or actor like concat('%', #{word} ,'%') or name like concat('%', #{word} ,'%')
+    </if>
+</where>
+order by count desc
+    </select>
+</mapper>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.huang.mapper.DataStatMapper">
+
+    <select id="sumBoxDayTurnoverByMap">
+        select sum(price) from orders
+<where>
+    <if test="status != null">
+        status = #{status}
+    </if>
+<if test="begin != null">
+    and pay_time &gt; #{begin}
+</if>
+<if test="end != null">
+    and pay_time &lt; #{end}
+</if>
+</where>
+    </select>
+
+
+    <select id="countUserByMap" resultType="java.lang.Integer">
+        select count(id) from user
+<where>
+    <if test="begin != null">
+        register_time &gt;= #{begin}
+    </if>
+<if test="end != null">
+    and register_time &lt;= #{end}
+</if>
+</where>
+    </select>
+    <!--一段时间内的观看次数最多的电影-->
+    <select id="getMovieRank" resultType="com.huang.entity.vo.MovieCountVo">
+        select movie_name as name, count(movie_name) as number from orders
+<where>
+    <if test="beginTime != null">
+    create_time &gt;= #{beginTime}
+    </if>
+<if test="endTime != null">
+    and create_time &lt;= #{endTime}
+</if>
+</where>
+group by movie_name order by count(movie_name) desc limit 0, 10
+    </select>
+
+
+
+    <select id="countBoxOrderNumber" resultType="java.lang.Integer">
+        select count(id) from orders
+<where>
+    <if test="beginTime != null">
+        create_time &gt;= #{beginTime}
+    </if>
+<if test="endTime != null">
+    and create_time &lt;= #{endTime}
+</if>
+</where>
+    </select>
+
+
+    <select id="countSnackOrderNumber" resultType="java.lang.Integer">
+        select count(id) from snacks_orders
+        <where>
+            <if test="beginTime != null">
+                create_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null">
+                and create_time &lt;= #{endTime}
+            </if>
+        </where>
+    </select>
+
+
+    <select id="countMsOrderNumber" resultType="java.lang.Integer">
+        select count(id) from membership_orders
+        <where>
+            <if test="beginTime != null">
+                create_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null">
+                and create_time &lt;= #{endTime}
+            </if>
+        </where>
+    </select>
+    <!--获取包厢下单top10的用户数据-->
+    <select id="getBoxOrderTop10" resultType="com.huang.entity.vo.BoxOrderTop10Vo">
+        select count(user_id) as number, user.id as uid, user.avatar, user.nickname
+        from orders
+                 inner join user
+                            on user.id = orders.user_id
+        where status = 1
+        group by user_id order by count(user_id) desc limit 0, 10;
+    </select>
+    <!--最受欢迎影厅top5-->
+    <select id="getBestPopularHallTop5" resultType="com.huang.entity.vo.BestPopularHallVo">
+        select mh.id as hallId, mh.address, mh.pic, sum(orders.price) as income, count(*) as monthSalesVolume
+        from orders
+                 inner join movie_hall as mh
+                            on orders.movie_hall = mh.id
+        where orders.status = 1
+        and pay_time &gt;= #{startTime} and pay_time &lt;= #{endTime}
+        group by mh.id order by monthSalesVolume desc limit 0, 5
+    </select>
+
+</mapper>

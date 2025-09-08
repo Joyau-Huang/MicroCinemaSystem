@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.huang.mapper.OrdersMapper">
+    <resultMap id="baseOrderInfo" type="com.huang.entity.vo.BaseOrdersVo">
+        <id column="id" property="id" />
+        <result column="orders_number" property="ordersNumber" />
+        <result column="orders_type" property="ordersType" />
+        <result column="price" property="price" />
+        <result column="status" property="status" />
+        <result column="create_time" property="createTime" />
+        <result column="expire_time" property="expireTime" />
+    </resultMap>
+    <resultMap id="myOrdersMembership" type="com.huang.entity.pojo.MyOrders">
+        <id column="id" property="id" />
+        <result column="orders_number" property="ordersNumber" />
+        <result column="membership_name" property="goodsName" />
+        <result column="price" property="price" />
+    </resultMap>
+    <!--向会员订单表插入一条数据-->
+    <insert id="insertToMembership">
+        insert into membership_orders values(null,#{ordersNumber}, #{status}, #{createTime}, #{userName}, #{userPhone}, #{membershipId}, #{membershipName},#{price},#{payChannel}, #{payTime}, #{ordersType}, #{payId}, #{userId}, #{expireTime}, #{finished})
+    </insert>
+    <!--向包厢订单表插入一条数据,还没有审核，服务人员id暂时置为null-->
+    <insert id="insertToBoxOrder">
+        insert into orders values(null, #{ordersNumber}, #{status}, #{userId}, #{createTime}, #{payTime}, #{price}, #{movieHall}, #{boxId}, #{movieId}, #{boxImg}, #{span}, #{payId}, #{ordersType}, #{remark}, #{startTime}, #{userName}, #{userPhone}, #{hallAddress}, #{movieName}, #{boxName}, #{checking}, #{reason}, #{payChannel}, #{expireTime}, #{amount}, null, null, #{finished})
+    </insert>
+    <!--新增零食订单，返回自增主键-->
+    <insert id="insertSnackOrders" useGeneratedKeys="true" keyProperty="id">
+        insert into snacks_orders values(null,#{ordersNumber}, #{status}, #{userId}, #{createTime}, #{payTime}, #{price}, #{payId}, #{ordersType}, #{payChannel}, #{expireTime}, #{amount}, #{finished})
+    </insert>
+    <!--获取一个用户的所有会员订单-->
+    <select id="getMembershipOrdersByUserId" resultMap="baseOrderInfo">
+        select *, membership_name as goodsName
+        from membership_orders where user_id = #{id};
+    </select>
+    <!--获取一个用户的所有包厢订单-->
+    <select id="getBoxOrdersByUserId" resultMap="baseOrderInfo">
+        select *, box_name as goodsName
+        from orders where user_id = #{id};
+    </select>
+    <!-- 根据订单号查询会员订单，返回抽象父类,这里使用resultMap-->
+    <select id="selectByMembershipOrderNumber" resultMap="myOrdersMembership">
+        select * from membership_orders where orders_number = #{ordersNumber}
+    </select>
+    <!-- 根据订单号查询包厢订单，返回抽象父类,这里使用字段别名-->
+    <select id="selectByBoxOrderNumber" resultType="com.huang.entity.pojo.MyOrders">
+        select id, orders_number as ordersNumber, box_name as goodsName, price from orders where orders_number = #{ordersNumber}
+    </select>
+
+    <!--获取一个用户的所有零食订单-->
+    <select id="getSnackOrdersByUserId" resultType="com.huang.entity.vo.BaseOrdersVo">
+        select * from snacks_orders where user_id = #{id}
+    </select>
+
+    <!--管理端条件查询包厢订单-->
+    <select id="queryBoxOrdersByFilter" resultMap="baseOrderInfo">
+        select *, box_name as goodsName from orders
+<where>
+    <if test="ordersNumber != null and ordersNumber != ''">
+        orders_number = #{ordersNumber}
+    </if>
+<if test="status != null">
+    and status = #{status}
+</if>
+    <if test="finished != null">
+        and finished = #{finished}
+    </if>
+<if test="startTime != null">
+    and create_time >= #{startTime}
+</if>
+<if test="endTime != null">
+    and create_time &lt; #{endTime}
+</if>
+</where>
+    </select>
+
+
+    <!--管理端条件查询会员订单-->
+    <select id="queryMsOrdersByFilter" resultMap="baseOrderInfo">
+        select *, membership_name as goodsName from membership_orders
+        <where>
+            <if test="ordersNumber != null and ordersNumber != ''">
+                orders_number = #{ordersNumber}
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+            <if test="finished != null">
+                and finished = #{finished}
+            </if>
+            <if test="startTime != null">
+                and create_time >= #{startTime}
+            </if>
+            <if test="endTime != null">
+                and create_time &lt; #{endTime}
+            </if>
+        </where>
+    </select>
+
+    <!--管理端条件查询零食订单-->
+    <select id="querySnackOrdersByFilter" resultMap="baseOrderInfo">
+        select * from snacks_orders
+        <where>
+            <if test="ordersNumber != null and ordersNumber != ''">
+                orders_number = #{ordersNumber}
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+            <if test="finished != null">
+                and finished = #{finished}
+            </if>
+            <if test="startTime != null">
+                and create_time >= #{startTime}
+            </if>
+            <if test="endTime != null">
+                and create_time &lt; #{endTime}
+            </if>
+        </where>
+    </select>
+    <!--根据零食订单id，查询明细-->
+    <select id="querySnackDetailByOrderId" resultType="com.huang.entity.vo.SnackVo">
+        select * from snacks_orders_detail where order_id = #{orderId}
+    </select>
+    <!--根据零食订单号查询该订单包含的所有零食的id，以及该单下单的数量-->
+    <select id="selectSnackIdAndCountByOrderId" resultType="com.huang.entity.vo.SnackSaleCountVo">
+        select s.id as sid, sod.number as number from snacks_orders as so
+                inner join snacks_orders_detail as sod
+                           on so.id = sod.order_id
+                inner join snacks as s
+                           on sod.snack_id = s.id
+        where so.id = #{orderId};
+    </select>
+</mapper>

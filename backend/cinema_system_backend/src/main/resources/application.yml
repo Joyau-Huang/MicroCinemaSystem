@@ -1,0 +1,82 @@
+server:
+  port: 80
+  tomcat:
+    max-swallow-size: 100MB # 内嵌tomcat的最大吞吐量，设置 -1 不限制
+spring:
+  # 配置文件上传大小限制，和单次请求最大大小限制
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 200MB
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/cinema_system
+    username: root
+    password: ******   
+  mail:
+    host: smtp.qq.com
+    username: 3543520679@qq.com
+    password: ylwudktrtxuxcija
+    port: 465
+    protocol: smtp
+    default-encoding: utf-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            enable: true
+          socketFactory:
+            port: 465
+            class: javax.net.ssl.SSLSocketFactory
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      password: 123456
+      database: 0
+      lettuce:
+        pool:
+          # 最大连接数
+          max-active: 8
+          # 最大空闲连接数
+          max-idle: 8
+          # 最小空闲连接数
+          min-idle: 0
+          # 最大等待时间
+          max-wait: 1000ms
+mybatis:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+logging:
+  level:
+    root: info
+csb:
+  jwt:
+    admin:
+      # todo: 注意tokenName
+    # 设置jwt签名加密时使用的秘钥
+      secret-key: sa
+    # 设置jwt过期时间
+      ttl: 72000000
+    # 设置前端传递过来的令牌名称
+      token-name: Authorization
+    user:
+      user-secret-key: user
+      user-ttl: 72000000
+      user-token-name: Authorization
+pagehelper:
+  helper-dialect: mysql
+  reasonable: true
+  support-methods-arguments: true
+  params: count=countSql
+# 支付宝配置{此处需要使用自己的}
+alipay:
+  appId: 使用自己的appid
+  appPrivateKey: 自己的私钥
+  alipayPublicKey: 公钥
+  notifyUrl:    http://joyau1.natapp1.cc/user/alipay/notify  

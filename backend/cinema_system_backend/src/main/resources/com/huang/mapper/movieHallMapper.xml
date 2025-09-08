@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.huang.mapper.MovieHallMapper">
+
+    <select id="selectAllByCity" resultType="com.huang.entity.pojo.MovieHall">
+        select * from movie_hall
+<where>
+    <if test="city != null and city != ''">
+        city like concat('%', #{city} ,'%')
+    </if>
+    and status = 1
+</where>
+    </select>
+
+    <resultMap id="mhAutocompleteVo" type="com.huang.entity.vo.MhAutoCompleteVo">
+        <id column="id" property="id" />
+        <result column="address" property="value" />
+    </resultMap>
+    <!--返回所有影厅地址信息-->
+    <select id="getAllMovieHallAddress2" resultMap="mhAutocompleteVo">
+        select distinct id, address from movie_hall
+    </select>
+</mapper>

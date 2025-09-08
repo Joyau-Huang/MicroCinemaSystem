@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.huang.mapper.EmployeeMapper">
+    <insert id="add" useGeneratedKeys="true" keyProperty="id">
+        insert into employee values(null,#{jobNumber}, #{name}, #{password}, #{gender}, #{phone}, #{avatar}, #{movieHall}, #{age}, #{role}, #{email}, #{status})
+    </insert>
+
+    <select id="queryByCondition" resultType="com.huang.entity.vo.EmployeeVo">
+        select emp.*, mh.address as movieHallName from employee as emp, movie_hall as mh
+<where>
+    emp.movie_hall = mh.id
+    <if test="name != null and name != ''">
+        and emp.name like concat('%', #{name} ,'%')
+    </if>
+<if test="role != null">
+    and emp.role = #{role}
+</if>
+<if test="movieHallName != null and movieHallName != ''">
+    and mh.address = #{movieHallName}
+</if>
+</where>
+    </select>
+</mapper>
