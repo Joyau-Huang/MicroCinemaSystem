@@ -15,8 +15,8 @@ spring:
     password: ******   
   mail:
     host: smtp.qq.com
-    username: 3543520679@qq.com
-    password: ylwudktrtxuxcija
+    username: 'yourself email address'
+    password: 'your email password'
     port: 465
     protocol: smtp
     default-encoding: utf-8
